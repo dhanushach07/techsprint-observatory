@@ -96,3 +96,4 @@ A security analyst receives an elevated CPU or network anomaly alert. The analys
 * **Real OS Process Termination:** The application operates safely in a web sandbox; pressing "Terminate" updates mock telemetry state rather than actually killing operating system processes on the host machine.
 * **Multi-User Cloud Backend:** No external cloud authentication services (e.g. Supabase, Firebase, Auth0); analyst authentication is simulated locally within `UserContext`.
 * **Complex 3D WebGL Shaders:** No heavy Three.js canvas or custom WebGL post-processing shaders that introduce browser lag or device instability; pure declarative SVG is used for lightweight, deterministic rendering.
+
