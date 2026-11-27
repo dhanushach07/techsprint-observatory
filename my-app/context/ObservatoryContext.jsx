@@ -1,9 +1,42 @@
 'use client';
 
-import { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useMemo,
+  useEffect,
+  useSyncExternalStore,
+} from 'react';
 import { systemData as initialSystemData } from '../data/mockData';
 
 const ObservatoryContext = createContext(null);
+const THEME_STORAGE_KEY = 'observatory-theme';
+const THEME_EVENT = 'observatory-theme-change';
+
+function getClientTheme() {
+  const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+  if (saved === 'light' || saved === 'dark') return saved;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function getClientThemeSource() {
+  const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+  return saved === 'light' || saved === 'dark' ? 'user' : 'system';
+}
+
+function subscribeTheme(callback) {
+  const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  window.addEventListener(THEME_EVENT, callback);
+  window.addEventListener('storage', callback);
+  mediaQuery.addEventListener('change', callback);
+  return () => {
+    window.removeEventListener(THEME_EVENT, callback);
+    window.removeEventListener('storage', callback);
+    mediaQuery.removeEventListener('change', callback);
+  };
+}
 
 export function ObservatoryProvider({ children }) {
   const [data, setData] = useState(initialSystemData);
@@ -15,7 +48,39 @@ export function ObservatoryProvider({ children }) {
   const [expandedRing, setExpandedRing] = useState(null); // null | 1 | 2 | 3
   const [isInspectorOpen, setIsInspectorOpen] = useState(false);
 
-  // Toggle live simulation heartbeat
+  // Theme state synced via external store (localStorage + OS prefers-color-scheme fallback)
+  const theme = useSyncExternalStore(subscribeTheme, getClientTheme, () => 'light');
+  const themeSource = useSyncExternalStore(
+    subscribeTheme,
+    getClientThemeSource,
+    () => 'system'
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  const setTheme = useCallback((nextTheme) => {
+    if (nextTheme !== 'light' && nextTheme !== 'dark') return;
+    window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    document.documentElement.dataset.theme = nextTheme;
+    window.dispatchEvent(new Event(THEME_EVENT));
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    const next = getClientTheme() === 'dark' ? 'light' : 'dark';
+    window.localStorage.setItem(THEME_STORAGE_KEY, next);
+    document.documentElement.dataset.theme = next;
+    window.dispatchEvent(new Event(THEME_EVENT));
+  }, []);
+
+  const resetThemeToSystem = useCallback(() => {
+    window.localStorage.removeItem(THEME_STORAGE_KEY);
+    document.documentElement.dataset.theme = getClientTheme();
+    window.dispatchEvent(new Event(THEME_EVENT));
+  }, []);
+
+  // Toggle telemetry sampling state
   const toggleSimulation = useCallback(() => {
     setIsSimulating((prev) => !prev);
   }, []);
@@ -34,14 +99,14 @@ export function ObservatoryProvider({ children }) {
     setIsInspectorOpen(false);
   }, []);
 
-  // Toggle visibility of a specific architectural layer
+  // Toggle visibility of a specific directory ring layer
   const toggleLayer = useCallback((layerId) => {
     setVisibleLayers((prev) =>
       prev.includes(layerId) ? prev.filter((id) => id !== layerId) : [...prev, layerId]
     );
   }, []);
 
-  // Mutate process threat risk dynamically (for viva / interactive live demo)
+  // Update process classification status
   const updateAppRisk = useCallback((appId, newRisk) => {
     setData((prev) => ({
       ...prev,
@@ -54,7 +119,7 @@ export function ObservatoryProvider({ children }) {
     );
   }, []);
 
-  // Terminate process (simulated)
+  // Terminate process in active session state
   const terminateApp = useCallback((appId) => {
     setData((prev) => ({
       ...prev,
@@ -66,7 +131,7 @@ export function ObservatoryProvider({ children }) {
               cpu: 0,
               logs: [
                 ...(app.logs || []),
-                `[${new Date().toLocaleTimeString()}] SIGTERM received: Process terminated by analyst.`,
+                `[${new Date().toLocaleTimeString()}] SIGTERM received: Process terminated.`,
               ],
             }
           : app
@@ -80,14 +145,14 @@ export function ObservatoryProvider({ children }) {
             cpu: 0,
             logs: [
               ...(prev.logs || []),
-              `[${new Date().toLocaleTimeString()}] SIGTERM received: Process terminated by analyst.`,
+              `[${new Date().toLocaleTimeString()}] SIGTERM received: Process terminated.`,
             ],
           }
         : prev
     );
   }, []);
 
-  // Restart process (simulated)
+  // Restart process in active session state
   const restartApp = useCallback((appId) => {
     setData((prev) => ({
       ...prev,
@@ -99,7 +164,7 @@ export function ObservatoryProvider({ children }) {
               cpu: +(Math.random() * 8 + 2).toFixed(1),
               logs: [
                 ...(app.logs || []),
-                `[${new Date().toLocaleTimeString()}] RESTART: Process re-spawned with fresh PID.`,
+                `[${new Date().toLocaleTimeString()}] RESTART: Process active.`,
               ],
             }
           : app
@@ -113,7 +178,7 @@ export function ObservatoryProvider({ children }) {
             cpu: +(Math.random() * 8 + 2).toFixed(1),
             logs: [
               ...(prev.logs || []),
-              `[${new Date().toLocaleTimeString()}] RESTART: Process re-spawned with fresh PID.`,
+              `[${new Date().toLocaleTimeString()}] RESTART: Process active.`,
             ],
           }
         : prev
@@ -158,6 +223,11 @@ export function ObservatoryProvider({ children }) {
     setExpandedRing,
     isInspectorOpen,
     setIsInspectorOpen,
+    theme,
+    themeSource,
+    setTheme,
+    toggleTheme,
+    resetThemeToSystem,
   };
 
   return (
@@ -174,4 +244,3 @@ export function useObservatory() {
   }
   return context;
 }
-

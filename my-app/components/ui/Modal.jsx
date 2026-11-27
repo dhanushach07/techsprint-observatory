@@ -18,7 +18,6 @@ export default function Modal({
   className = '',
   footer,
 }) {
-  // Close on Escape key press
   useEffect(() => {
     if (!isOpen) return;
 
@@ -38,7 +37,7 @@ export default function Modal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#111111]/70 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-black/70 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
@@ -47,21 +46,21 @@ export default function Modal({
         role="dialog"
         aria-modal="true"
         className={cn(
-          'relative w-full bg-white border-2 border-[#111111] rounded-2xl shadow-[6px_6px_0px_#111111] overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-150',
+          'relative w-full bg-[var(--card-bg)] border-2 border-[var(--border-color)] rounded-2xl shadow-[6px_6px_0px_var(--shadow-color)] overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-150',
           maxWidth,
           className
         )}
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b-2 border-[#111111] flex items-center justify-between bg-[#f4f4f6]">
+        <div className="px-6 py-4 border-b-2 border-[var(--border-color)] flex items-center justify-between bg-[var(--surface-subtle)]">
           <div>
             {title && (
-              <h2 className="font-extrabold text-[#111111] text-base tracking-wider uppercase">
+              <h2 className="font-extrabold text-[var(--foreground)] text-base tracking-wider uppercase">
                 {title}
               </h2>
             )}
             {subtitle && (
-              <p className="text-xs font-mono text-[#666666] mt-0.5">{subtitle}</p>
+              <p className="text-xs font-mono text-[var(--subtle-text)] mt-0.5">{subtitle}</p>
             )}
           </div>
 
@@ -81,7 +80,7 @@ export default function Modal({
 
         {/* Optional Footer */}
         {footer && (
-          <div className="px-6 py-3.5 border-t-2 border-[#111111] bg-[#f4f4f6] flex items-center justify-end gap-2.5">
+          <div className="px-6 py-3.5 border-t-2 border-[var(--border-color)] bg-[var(--surface-subtle)] flex items-center justify-end gap-2.5">
             {footer}
           </div>
         )}
@@ -89,4 +88,3 @@ export default function Modal({
     </div>
   );
 }
-

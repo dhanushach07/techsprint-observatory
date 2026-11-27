@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import {
   X,
   RotateCw,
@@ -8,12 +9,8 @@ import {
   Play,
   Pause,
   Layers,
-  Activity,
-  Cpu,
-  HardDrive,
-  Radio,
   FileCode,
-  ShieldAlert,
+  ExternalLink,
 } from 'lucide-react';
 import { useObservatory } from '../../context/ObservatoryContext';
 import { formatBytes } from '../../lib/utils';
@@ -24,10 +21,11 @@ import LogStream from './LogStream';
 
 /**
  * Inspector Panel Component
- * Sliding drawer providing deep-dive telemetry diagnostics, terminal logs, and live process controls.
+ * Sliding drawer providing process diagnostics, terminal logs, and controls.
  */
 export default function InspectorPanel() {
   const {
+    apps,
     selectedNode,
     isInspectorOpen,
     setIsInspectorOpen,
@@ -41,7 +39,9 @@ export default function InspectorPanel() {
   if (!isInspectorOpen || !selectedNode) return null;
 
   const isTerminated = selectedNode.status === 'terminated';
-  const isCritical = selectedNode.riskLevel === 'high' || selectedNode.riskLevel === 'critical';
+  const isCritical =
+    selectedNode.riskLevel === 'high' || selectedNode.riskLevel === 'critical';
+  const hasDetailRoute = apps.some((a) => a.id === selectedNode.id);
 
   const handleTogglePause = () => {
     setIsPaused((prev) => !prev);
@@ -66,60 +66,75 @@ export default function InspectorPanel() {
   };
 
   return (
-    <aside className="w-full md:w-[420px] lg:w-[460px] xl:w-[500px] bg-white border-l-2 border-[#111111] flex flex-col justify-between shrink-0 z-30 shadow-[-3px_0px_0px_#111111] animate-in slide-in-from-right duration-200 overflow-hidden">
+    <aside className="fixed inset-y-0 right-0 w-full sm:w-[420px] md:static md:w-[390px] lg:w-[440px] xl:w-[480px] bg-[var(--card-bg)] border-l-2 border-[var(--border-color)] flex flex-col justify-between shrink-0 z-40 md:z-30 shadow-[-3px_0px_0px_var(--shadow-color)] overflow-hidden">
       {/* Inspector Header */}
-      <div className="h-16 bg-white border-b-2 border-[#111111] px-4 sm:px-6 flex items-center justify-between shrink-0 shadow-[0_2px_0_#111111] select-none">
-        <div className="flex items-center space-x-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#ff4d00] text-white border-2 border-[#111111] shadow-[2px_2px_0_#111111] flex items-center justify-center shrink-0">
+      <div className="h-16 bg-[var(--card-bg)] border-b-2 border-[var(--border-color)] px-4 sm:px-5 flex items-center justify-between gap-2 shrink-0 select-none">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-[var(--accent-orange)] text-white border-2 border-[var(--border-color)] shadow-[2px_2px_0_var(--shadow-color)] flex items-center justify-center shrink-0">
             <Layers className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <div className="font-extrabold text-[#111111] text-xs sm:text-sm truncate uppercase tracking-wide">
+            <div className="font-extrabold text-[var(--foreground)] text-xs sm:text-sm truncate uppercase tracking-wide">
               {selectedNode.name || 'Inspected Node'}
             </div>
-            <div className="text-[10px] font-mono text-[#666666] truncate">
-              PID: {selectedNode.pid || 'SYS'} · Status: {isTerminated ? 'TERMINATED' : isPaused ? 'PAUSED' : 'RUNNING'}
+            <div className="text-[10px] font-mono text-[var(--subtle-text)] truncate">
+              PID {selectedNode.pid || 'SYS'} · {isTerminated ? 'TERMINATED' : isPaused ? 'PAUSED' : 'RUNNING'}
             </div>
           </div>
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center space-x-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
+          {hasDetailRoute && (
+            <Link href={`/details/${selectedNode.id}`} title="Open full page view">
+              <Button variant="secondary" size="icon" className="w-8 h-8">
+                <ExternalLink className="w-3.5 h-3.5 text-[var(--accent-orange)]" />
+              </Button>
+            </Link>
+          )}
+
           <Button
             variant="secondary"
-            size="sm"
+            size="icon"
             onClick={handleTogglePause}
             disabled={isTerminated}
             title={isPaused ? 'Resume process' : 'Pause process'}
+            className="w-8 h-8"
           >
-            {isPaused ? <Play className="w-3.5 h-3.5 text-emerald-600" /> : <Pause className="w-3.5 h-3.5" />}
+            {isPaused ? (
+              <Play className="w-3.5 h-3.5 text-[var(--status-optimal)]" />
+            ) : (
+              <Pause className="w-3.5 h-3.5" />
+            )}
           </Button>
 
           <Button
             variant="secondary"
-            size="sm"
+            size="icon"
             onClick={handleRestart}
             title="Restart process"
+            className="w-8 h-8"
           >
-            <RotateCw className="w-3.5 h-3.5 text-[#ff4d00]" />
+            <RotateCw className="w-3.5 h-3.5 text-[var(--accent-orange)]" />
           </Button>
 
           <Button
             variant="danger"
-            size="sm"
+            size="icon"
             onClick={handleTerminate}
             disabled={isTerminated}
             title="Terminate process"
+            className="w-8 h-8"
           >
             <Square className="w-3.5 h-3.5" />
           </Button>
 
-          <div className="h-5 w-[2px] bg-[#111111] mx-1" />
+          <div className="h-5 w-[2px] bg-[var(--border-subtle)] mx-0.5" />
 
           <button
             type="button"
             onClick={() => setIsInspectorOpen(false)}
-            className="p-1.5 rounded-full border-2 border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-white transition cursor-pointer"
+            className="p-1.5 rounded-full border-2 border-[var(--border-color)] text-[var(--foreground)] hover:bg-[#111822] hover:text-white transition cursor-pointer"
             aria-label="Close inspector panel"
           >
             <X className="w-4 h-4" />
@@ -127,104 +142,93 @@ export default function InspectorPanel() {
         </div>
       </div>
 
-      {/* Inspector Body Grid */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-[#f4f4f6] dot-grid">
-        {/* Real-time Telemetry Load Chart */}
-        <div className="nothing-card p-4 space-y-2 bg-white">
-          <TelemetryChart currentLoad={isTerminated ? 0 : isPaused ? 1.2 : selectedNode.cpu || 24} />
+      {/* Inspector Body */}
+      <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-[var(--background)] dot-grid">
+        {/* Telemetry Chart */}
+        <div className="nothing-card p-4 space-y-2">
+          <TelemetryChart
+            currentLoad={isTerminated ? 0 : isPaused ? 1.2 : selectedNode.cpu || 24}
+          />
         </div>
 
-        {/* Terminal Log Console */}
-        <LogStream
-          logs={selectedNode.logs || []}
-          title={`Process Output Stream [PID: ${selectedNode.pid || 7000}]`}
-        />
-
-        {/* Task Parameters Card */}
-        <div className="nothing-card p-4 space-y-3 bg-white">
-          <div className="text-xs font-black text-[#111111] uppercase tracking-wider flex items-center justify-between">
+        {/* Process Attributes Card */}
+        <div className="nothing-card p-4 space-y-3">
+          <div className="text-xs font-black text-[var(--foreground)] uppercase tracking-wider flex items-center justify-between">
             <span>Process Attributes</span>
             <button
               type="button"
               onClick={handleToggleRisk}
-              className="text-[10px] font-mono text-[#ff4d00] underline font-bold hover:text-[#111111] cursor-pointer"
+              className="text-[10px] font-mono text-[var(--accent-orange)] underline font-bold hover:text-[var(--foreground)] cursor-pointer"
             >
-              Toggle Risk Level
+              Toggle Classification
             </button>
           </div>
 
           <div className="space-y-2 text-xs font-mono font-bold">
             <div className="flex justify-between items-center">
-              <span className="text-[#666666]">Threat Surface:</span>
+              <span className="text-[var(--subtle-text)]">Classification:</span>
               <Badge variant={isCritical ? 'critical' : 'optimal'} size="sm">
                 {selectedNode.riskLevel?.toUpperCase() || 'OPTIMAL'}
               </Badge>
             </div>
 
-            <div className="flex justify-between">
-              <span className="text-[#666666]">Directory Tier:</span>
-              <span className="text-[#111111] truncate max-w-[220px]">
+            <div className="flex justify-between gap-2">
+              <span className="text-[var(--subtle-text)] shrink-0">Directory Tier:</span>
+              <span className="text-[var(--foreground)] truncate">
                 {selectedNode.directoryTier || 'System Root'}
               </span>
             </div>
 
-            <div className="flex justify-between">
-              <span className="text-[#666666]">Binary Path:</span>
-              <span className="text-[#111111] truncate max-w-[220px]">
+            <div className="flex justify-between gap-2">
+              <span className="text-[var(--subtle-text)] shrink-0">Binary Path:</span>
+              <span className="text-[var(--foreground)] truncate">
                 {selectedNode.path || 'C:\\Windows\\System32'}
               </span>
             </div>
 
             <div className="flex justify-between">
-              <span className="text-[#666666]">Memory Allocation:</span>
-              <span className="text-[#ff4d00]">
+              <span className="text-[var(--subtle-text)]">Memory Footprint:</span>
+              <span className="text-[var(--accent-orange)]">
                 {formatBytes(selectedNode.ram || selectedNode.sizeMB || 320)}
               </span>
             </div>
 
             <div className="flex justify-between">
-              <span className="text-[#666666]">Active Sockets:</span>
-              <span className="text-[#111111]">
-                {selectedNode.connections?.length || 1} Outbound Sinks
+              <span className="text-[var(--subtle-text)]">Active Sockets:</span>
+              <span className="text-[var(--foreground)]">
+                {selectedNode.connections?.length || 1} Outbound
               </span>
             </div>
           </div>
         </div>
 
-        {/* Command Arguments / Payload Card */}
+        {/* Terminal Log Console */}
+        <LogStream
+          logs={selectedNode.logs || []}
+          title={`Output Stream [PID ${selectedNode.pid || 7000}]`}
+        />
+
+        {/* Input Arguments / Payload */}
         {selectedNode.payload && (
-          <div className="nothing-card p-4 space-y-2 bg-white">
-            <div className="text-xs font-black text-[#111111] uppercase tracking-wider flex items-center gap-1.5">
-              <FileCode className="w-3.5 h-3.5 text-[#ff4d00]" />
-              <span>Input Arguments &amp; Flags</span>
+          <div className="nothing-card p-4 space-y-2">
+            <div className="text-xs font-black text-[var(--foreground)] uppercase tracking-wider flex items-center gap-1.5">
+              <FileCode className="w-3.5 h-3.5 text-[var(--accent-orange)]" />
+              <span>Runtime Metadata</span>
             </div>
-            <div className="bg-[#f4f4f6] p-3 rounded-xl border-2 border-[#111111] font-mono text-[11px] text-[#111111] overflow-x-auto">
+            <div className="bg-[var(--surface-subtle)] p-3 rounded-xl border-2 border-[var(--border-color)] font-mono text-[11px] text-[var(--foreground)] overflow-x-auto">
               <pre>{selectedNode.payload}</pre>
             </div>
           </div>
         )}
-
-        {/* Diagnostics Card */}
-        <div className="nothing-card p-4 space-y-2 bg-white">
-          <div className="text-xs font-black text-[#111111] uppercase tracking-wider">
-            Diagnostics Trace
-          </div>
-          <div className="bg-[#f4f4f6] p-3 rounded-xl border-2 border-[#111111] font-mono text-[11px] text-[#111111] leading-relaxed">
-            {isTerminated
-              ? 'Process is halted. All thread locks released and memory freed.'
-              : isCritical
-              ? 'ALERT: Unsigned binary reflection invocation detected. Inspect outbound network sink.'
-              : 'All worker threads running normally. Zero unhandled kernel traps detected.'}
-          </div>
-        </div>
       </div>
 
       {/* Footer Bar */}
-      <div className="h-9 bg-white border-t-2 border-[#111111] px-5 flex items-center justify-between text-[11px] font-mono font-bold text-[#111111] shrink-0 shadow-[0_-2px_0_#111111] select-none">
-        <span>Memory Peak: {formatBytes(selectedNode.ram ? selectedNode.ram * 1.2 : 512)}</span>
-        <span className="text-[#ff4d00]">Thread Lock: Unlocked</span>
+      <div className="h-9 bg-[var(--card-bg)] border-t-2 border-[var(--border-color)] px-5 flex items-center justify-between text-[11px] font-mono font-bold text-[var(--foreground)] shrink-0 select-none">
+        <span>Peak: {formatBytes(selectedNode.ram ? selectedNode.ram * 1.2 : 512)}</span>
+        <span className="text-[var(--accent-orange)]">
+          {isTerminated ? 'Halted' : 'Active Session'}
+        </span>
       </div>
     </aside>
   );
 }
-

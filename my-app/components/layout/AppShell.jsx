@@ -4,7 +4,7 @@ import Navbar from './Navbar';
 
 /**
  * Standard Application Shell Layout
- * Coordinates Navbar, Sidebar drawer, central interactive stage, and sliding inspector panel.
+ * Coordinates Navbar, Sidebar, central visualization stage, and inspector drawer.
  */
 export default function AppShell({
   children,
@@ -13,24 +13,23 @@ export default function AppShell({
   className = '',
 }) {
   return (
-    <div className="h-screen flex flex-col overflow-hidden text-sm bg-[#f4f4f6]">
+    <div className="min-h-screen md:h-screen flex flex-col md:overflow-hidden text-sm bg-[var(--background)] text-[var(--foreground)]">
       {/* Top Navigation */}
       <Navbar />
 
       {/* Main Responsive Workspace */}
-      <div className={`flex-1 flex flex-col md:flex-row overflow-hidden relative ${className}`}>
+      <div className={`flex-1 flex flex-col md:flex-row md:overflow-hidden relative ${className}`}>
         {/* Left Telemetry Sidebar Slot */}
         {sidebar}
 
         {/* Central Stage / Visualization Canvas Slot */}
-        <main className="flex-1 relative overflow-hidden flex flex-col justify-center items-center">
+        <main className="flex-1 min-h-[460px] md:min-h-0 relative overflow-hidden flex flex-col justify-center items-center">
           {children}
         </main>
 
-        {/* Right Sliding Detail Inspector Slot */}
+        {/* Right Detail Inspector Slot */}
         {inspector}
       </div>
     </div>
   );
 }
-

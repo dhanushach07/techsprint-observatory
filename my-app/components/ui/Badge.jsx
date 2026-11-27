@@ -20,14 +20,21 @@ export default function Badge({
   };
 
   const variantStyles = {
-    critical: 'bg-red-500 text-white border-2 border-[#111111] shadow-[1px_1px_0px_#111111]',
-    high: 'bg-[#ff4d00] text-white border-2 border-[#111111] shadow-[1px_1px_0px_#111111]',
-    medium: 'bg-amber-400 text-[#111111] border-2 border-[#111111] shadow-[1px_1px_0px_#111111]',
-    low: 'bg-emerald-400 text-[#111111] border-2 border-[#111111] shadow-[1px_1px_0px_#111111]',
-    optimal: 'bg-emerald-500 text-white border-2 border-[#111111] shadow-[1px_1px_0px_#111111]',
-    system: 'bg-blue-500 text-white border-2 border-[#111111] shadow-[1px_1px_0px_#111111]',
-    dark: 'bg-[#111111] text-white border-2 border-[#111111]',
-    neutral: 'bg-[#f4f4f6] text-[#111111] border-2 border-[#111111]',
+    critical:
+      'bg-red-500 text-white border-2 border-[var(--border-color)] shadow-[1px_1px_0px_var(--shadow-color)]',
+    high:
+      'bg-[var(--accent-orange)] text-white border-2 border-[var(--border-color)] shadow-[1px_1px_0px_var(--shadow-color)]',
+    medium:
+      'bg-amber-400 text-[#111111] border-2 border-[var(--border-color)] shadow-[1px_1px_0px_var(--shadow-color)]',
+    low:
+      'bg-emerald-400 text-[#111111] border-2 border-[var(--border-color)] shadow-[1px_1px_0px_var(--shadow-color)]',
+    optimal:
+      'bg-emerald-500 text-white border-2 border-[var(--border-color)] shadow-[1px_1px_0px_var(--shadow-color)]',
+    system:
+      'bg-blue-500 text-white border-2 border-[var(--border-color)] shadow-[1px_1px_0px_var(--shadow-color)]',
+    dark: 'bg-[#111822] text-white border-2 border-[var(--border-color)]',
+    neutral:
+      'bg-[var(--surface-subtle)] text-[var(--foreground)] border-2 border-[var(--border-color)]',
   };
 
   const pulseColors = {
@@ -37,8 +44,8 @@ export default function Badge({
     low: 'bg-[#111111]',
     optimal: 'bg-white',
     system: 'bg-white',
-    dark: 'bg-[#ff4d00]',
-    neutral: 'bg-[#ff4d00]',
+    dark: 'bg-[var(--accent-orange)]',
+    neutral: 'bg-[var(--accent-orange)]',
   };
 
   return (
@@ -54,7 +61,7 @@ export default function Badge({
         <span
           className={cn(
             'w-2 h-2 rounded-full animate-ping shrink-0',
-            pulseColors[variant] || 'bg-[#ff4d00]'
+            pulseColors[variant] || 'bg-[var(--accent-orange)]'
           )}
         />
       )}
@@ -63,4 +70,3 @@ export default function Badge({
     </span>
   );
 }
-

@@ -2,21 +2,15 @@
 
 import { useMemo } from 'react';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import {
   ArrowLeft,
   Layers,
-  Cpu,
-  HardDrive,
-  ShieldAlert,
-  ShieldCheck,
   Radio,
   FileCode,
-  Terminal,
   Activity,
   RotateCw,
   Square,
-  Lock,
 } from 'lucide-react';
 import Navbar from '../../../components/layout/Navbar';
 import Card from '../../../components/ui/Card';
@@ -30,11 +24,9 @@ import { formatBytes } from '../../../lib/utils';
 
 export default function DetailsPage() {
   const params = useParams();
-  const router = useRouter();
   const rawId = params?.id;
   const { apps, connections, terminateApp, restartApp } = useObservatory();
 
-  // Find targeted entity in telemetry dataset
   const targetApp = useMemo(() => {
     return apps.find((a) => a.id === rawId) || apps[0];
   }, [apps, rawId]);
@@ -43,11 +35,12 @@ export default function DetailsPage() {
     return connections.filter((c) => c.sourceApp === targetApp?.id);
   }, [connections, targetApp]);
 
-  const isCritical = targetApp?.riskLevel === 'high' || targetApp?.riskLevel === 'critical';
+  const isCritical =
+    targetApp?.riskLevel === 'high' || targetApp?.riskLevel === 'critical';
   const isTerminated = targetApp?.status === 'terminated';
 
   const socketColumns = [
-    { key: 'name', label: 'Remote Socket / Host' },
+    { key: 'name', label: 'Remote Endpoint' },
     { key: 'ip', label: 'Target IP', align: 'center' },
     { key: 'port', label: 'Port', align: 'center' },
     { key: 'protocol', label: 'Proto', align: 'center' },
@@ -55,32 +48,32 @@ export default function DetailsPage() {
     { key: 'dataOut', label: 'Data Out', align: 'right' },
     {
       key: 'status',
-      label: 'Socket State',
+      label: 'State',
       align: 'center',
       render: (val) => (
         <Badge variant={val === 'active' ? 'optimal' : 'neutral'} size="sm">
-          {val || 'ESTABLISHED'}
+          {val || 'ACTIVE'}
         </Badge>
       ),
     },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f4f4f6] text-[#111111]">
+    <div className="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)]">
       <Navbar />
 
       <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 md:p-8 space-y-6">
-        {/* Navigation Breadcrumb & Page Actions */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#111111] pb-4">
-          <div className="flex items-center gap-3">
+        {/* Navigation Breadcrumb & Actions */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[var(--border-color)] pb-4">
+          <div className="flex flex-wrap items-center gap-3">
             <Link href="/dashboard">
               <Button variant="secondary" size="sm" className="gap-1.5">
-                <ArrowLeft className="w-3.5 h-3.5" /> Back to Observatory
+                <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
               </Button>
             </Link>
-            <div className="h-4 w-[2px] bg-[#111111]" />
-            <div className="font-mono text-xs font-bold text-[#666666]">
-              DEEP-DIVE INSPECTION // <span className="text-[#111111]">{targetApp?.name}</span>
+            <div className="hidden sm:block h-4 w-[2px] bg-[var(--border-subtle)]" />
+            <div className="font-mono text-xs font-bold text-[var(--muted-text)]">
+              PROCESS DETAIL / <span className="text-[var(--foreground)]">{targetApp?.name}</span>
             </div>
           </div>
 
@@ -90,7 +83,7 @@ export default function DetailsPage() {
               size="sm"
               onClick={() => restartApp(targetApp?.id)}
             >
-              <RotateCw className="w-3.5 h-3.5 text-[#ff4d00]" /> Restart Process
+              <RotateCw className="w-3.5 h-3.5 text-[var(--accent-orange)]" /> Restart
             </Button>
 
             <Button
@@ -99,21 +92,21 @@ export default function DetailsPage() {
               disabled={isTerminated}
               onClick={() => terminateApp(targetApp?.id)}
             >
-              <Square className="w-3.5 h-3.5" /> Terminate PID
+              <Square className="w-3.5 h-3.5" /> Terminate
             </Button>
           </div>
         </div>
 
         {/* Process Header Banner */}
-        <Card className="shadow-[5px_5px_0px_#111111]">
+        <Card variant="elevated">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl border-2 border-[#111111] bg-[#ff4d00] text-white flex items-center justify-center shrink-0 shadow-[3px_3px_0px_#111111]">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-12 h-12 rounded-2xl border-2 border-[var(--border-color)] bg-[var(--accent-orange)] text-white flex items-center justify-center shrink-0 shadow-[3px_3px_0px_var(--shadow-color)]">
                 <Layers className="w-6 h-6" />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-xl sm:text-2xl font-black uppercase tracking-wide text-[#111111]">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-xl sm:text-2xl font-black uppercase tracking-wide text-[var(--foreground)] truncate">
                     {targetApp?.name}
                   </h1>
                   <Badge variant={isCritical ? 'critical' : 'optimal'} size="sm">
@@ -123,28 +116,29 @@ export default function DetailsPage() {
                     {isTerminated ? 'TERMINATED' : 'RUNNING'}
                   </Badge>
                 </div>
-                <p className="text-xs font-mono text-[#666666] mt-1">
-                  PID: <strong className="text-[#111111]">{targetApp?.pid}</strong> · Publisher: {targetApp?.publisher} · Tier L{targetApp?.layer}
+                <p className="text-xs font-mono text-[var(--muted-text)] mt-1">
+                  PID <strong className="text-[var(--foreground)]">{targetApp?.pid}</strong> ·{' '}
+                  {targetApp?.publisher} · Ring {targetApp?.layer}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-6 font-mono text-xs border-t-2 md:border-t-0 md:border-l-2 border-[#111111] pt-3 md:pt-0 md:pl-6">
+            <div className="grid grid-cols-3 gap-4 sm:gap-6 font-mono text-xs border-t-2 md:border-t-0 md:border-l-2 border-[var(--border-subtle)] pt-3 md:pt-0 md:pl-6 shrink-0">
               <div>
-                <div className="text-[10px] text-[#666666] uppercase">CPU Load</div>
-                <div className="text-base font-extrabold text-[#ff4d00]">
+                <div className="text-[10px] text-[var(--subtle-text)] uppercase">CPU Load</div>
+                <div className="text-base font-extrabold text-[var(--accent-orange)]">
                   {isTerminated ? '0.0%' : `${targetApp?.cpu}%`}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-[#666666] uppercase">RAM Allocation</div>
-                <div className="text-base font-extrabold text-[#111111]">
+                <div className="text-[10px] text-[var(--subtle-text)] uppercase">Memory</div>
+                <div className="text-base font-extrabold text-[var(--foreground)]">
                   {formatBytes(targetApp?.ram)}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-[#666666] uppercase">Disk Footprint</div>
-                <div className="text-base font-extrabold text-[#111111]">
+                <div className="text-[10px] text-[var(--subtle-text)] uppercase">Footprint</div>
+                <div className="text-base font-extrabold text-[var(--foreground)]">
                   {formatBytes(targetApp?.sizeMB)}
                 </div>
               </div>
@@ -152,65 +146,66 @@ export default function DetailsPage() {
           </div>
         </Card>
 
-        {/* Binary & Threat Profile Grid */}
+        {/* Binary & Telemetry Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card title="Binary Integrity & System Attributes" icon={FileCode}>
+          <Card title="Binary & Path Attributes" icon={FileCode}>
             <div className="space-y-2.5 text-xs font-mono">
-              <div className="flex justify-between border-b border-[#e5e7eb] pb-1.5">
-                <span className="text-[#666666]">Executable Path:</span>
-                <span className="text-[#111111] truncate max-w-[280px] font-bold">
+              <div className="flex justify-between gap-3 border-b border-[var(--border-subtle)] pb-2">
+                <span className="text-[var(--subtle-text)] shrink-0">Executable Path:</span>
+                <span className="text-[var(--foreground)] truncate font-bold">
                   {targetApp?.path}
                 </span>
               </div>
-              <div className="flex justify-between border-b border-[#e5e7eb] pb-1.5">
-                <span className="text-[#666666]">Directory Tier:</span>
-                <span className="text-[#111111] font-bold">{targetApp?.directoryTier}</span>
-              </div>
-              <div className="flex justify-between border-b border-[#e5e7eb] pb-1.5">
-                <span className="text-[#666666]">Signature Status:</span>
-                <span className={isCritical ? 'text-red-600 font-bold' : 'text-emerald-700 font-bold'}>
-                  {isCritical ? '⚠ Unverified Script Host' : '✓ Valid Authenticode (Microsoft / Google)'}
+              <div className="flex justify-between gap-3 border-b border-[var(--border-subtle)] pb-2">
+                <span className="text-[var(--subtle-text)] shrink-0">Directory Tier:</span>
+                <span className="text-[var(--foreground)] font-bold truncate">
+                  {targetApp?.directoryTier}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#666666]">Hardware Permissions:</span>
-                <span className="text-[#ff4d00] font-bold">
-                  {targetApp?.permissions?.length || 0} Interfaces Hooked
+              <div className="flex justify-between gap-3 border-b border-[var(--border-subtle)] pb-2">
+                <span className="text-[var(--subtle-text)] shrink-0">Publisher:</span>
+                <span className="text-[var(--foreground)] font-bold truncate">
+                  {targetApp?.publisher || 'Unknown'}
+                </span>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="text-[var(--subtle-text)] shrink-0">Hardware Interfaces:</span>
+                <span className="text-[var(--accent-orange)] font-bold">
+                  {targetApp?.permissions?.length || 0} Hooked
                 </span>
               </div>
             </div>
           </Card>
 
-          <Card title="Real-Time Telemetry Sampling" icon={Activity}>
+          <Card title="Activity Telemetry" icon={Activity}>
             <TelemetryChart currentLoad={isTerminated ? 0 : targetApp?.cpu || 20} />
           </Card>
         </div>
 
-        {/* Outbound Network Sockets Table */}
-        <div className="space-y-2">
+        {/* Network Endpoints Table */}
+        <div className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <h3 className="font-extrabold text-sm uppercase tracking-wide text-[#111111] flex items-center gap-2">
-              <Radio className="w-4 h-4 text-[#ff4d00]" /> Bound Network Sockets &amp; Sinks
+            <h3 className="font-extrabold text-sm uppercase tracking-wide text-[var(--foreground)] flex items-center gap-2">
+              <Radio className="w-4 h-4 text-[var(--accent-orange)]" /> Bound Endpoints
             </h3>
-            <span className="font-mono text-xs text-[#666666]">
-              {boundConnections.length} Active Sinks
+            <span className="font-mono text-xs text-[var(--subtle-text)]">
+              {boundConnections.length} Active
             </span>
           </div>
 
           <Table
             columns={socketColumns}
             data={boundConnections}
-            emptyMessage="No outbound network sockets bound to this PID."
+            emptyMessage="No outbound endpoints bound to this PID."
           />
         </div>
 
-        {/* Live Terminal Log Stream */}
+        {/* Output Stream */}
         <LogStream
           logs={targetApp?.logs || []}
-          title={`Raw Output Buffer [${targetApp?.path}]`}
+          title={`Output Stream [${targetApp?.name}]`}
         />
       </main>
     </div>
   );
 }
-

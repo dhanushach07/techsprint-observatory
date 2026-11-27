@@ -24,7 +24,7 @@ export const layerConfig = [
   },
   {
     id: 3,
-    name: 'User Workspace (..../youtube)',
+    name: 'User Space (AppData)',
     shortName: 'USER APPDATA',
     count: 5,
     color: '#ff4d00',
@@ -33,7 +33,7 @@ export const layerConfig = [
   },
   {
     id: 4,
-    name: 'User Storage (...../apps/downloads)',
+    name: 'User Storage (Local Folders)',
     shortName: 'USER STORAGE',
     count: 5,
     color: '#3b82f6',

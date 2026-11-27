@@ -30,15 +30,15 @@ export default function Input({
       {label && (
         <label
           htmlFor={inputId}
-          className="block text-xs font-mono font-bold text-[#111111] uppercase tracking-wider"
+          className="block text-xs font-mono font-bold text-[var(--foreground)] uppercase tracking-wider"
         >
-          {label} {required && <span className="text-[#ff4d00]">*</span>}
+          {label} {required && <span className="text-[var(--accent-orange)]">*</span>}
         </label>
       )}
 
       <div className="relative flex items-center">
         {Icon && (
-          <div className="absolute left-3.5 text-[#111111] pointer-events-none">
+          <div className="absolute left-3.5 text-[var(--muted-text)] pointer-events-none">
             <Icon className="w-4 h-4" />
           </div>
         )}
@@ -52,8 +52,8 @@ export default function Input({
           disabled={disabled}
           required={required}
           className={cn(
-            'w-full bg-[#f4f4f6] text-[#111111] text-xs font-medium py-2.5 px-3.5 rounded-xl border-2 border-[#111111] shadow-[2px_2px_0px_#111111] transition-all',
-            'focus:outline-none focus:bg-white focus:shadow-[3px_3px_0px_#ff4d00]',
+            'w-full bg-[var(--surface-subtle)] text-[var(--foreground)] placeholder:text-[var(--subtle-text)] text-xs font-medium py-2.5 px-3.5 rounded-xl border-2 border-[var(--border-color)] shadow-[2px_2px_0px_var(--shadow-color)] transition-all',
+            'focus:outline-none focus:bg-[var(--card-bg)] focus:shadow-[3px_3px_0px_var(--accent-orange)]',
             'disabled:opacity-50 disabled:cursor-not-allowed',
             Icon && 'pl-10',
             rightElement && 'pr-10',
@@ -65,20 +65,19 @@ export default function Input({
         />
 
         {rightElement && (
-          <div className="absolute right-3 text-[#111111]">
+          <div className="absolute right-3 text-[var(--foreground)]">
             {rightElement}
           </div>
         )}
       </div>
 
       {error ? (
-        <p className="text-[11px] font-mono font-bold text-red-600 flex items-center gap-1">
-          <span>⚠</span> {error}
+        <p className="text-[11px] font-mono font-bold text-[var(--status-danger)] flex items-center gap-1">
+          <span>!</span> {error}
         </p>
       ) : helperText ? (
-        <p className="text-[11px] font-mono text-[#666666]">{helperText}</p>
+        <p className="text-[11px] font-mono text-[var(--subtle-text)]">{helperText}</p>
       ) : null}
     </div>
   );
 }
-

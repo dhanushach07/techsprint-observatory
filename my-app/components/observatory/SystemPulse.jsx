@@ -6,12 +6,11 @@ import { useObservatory } from '../../context/ObservatoryContext';
 
 /**
  * System Pulse Component
- * Live hardware metrics: CPU load meter, RAM allocation bar, queue throughput velocity.
+ * Live system metrics: CPU load, memory allocation, and throughput velocity.
  */
 export default function SystemPulse() {
   const { system, isSimulating } = useObservatory();
 
-  // Simulated dynamic telemetry jitter for live demonstration
   const [liveCpu, setLiveCpu] = useState(system?.cpuUsage || 28);
   const [liveQueue, setLiveQueue] = useState(system?.queueVelocity || 184);
 
@@ -40,28 +39,32 @@ export default function SystemPulse() {
 
   return (
     <div className="space-y-2 select-none">
-      <div className="text-xs font-black text-[#111111] uppercase tracking-wider flex items-center justify-between">
+      <div className="text-xs font-black text-[var(--foreground)] uppercase tracking-wider flex items-center justify-between">
         <span className="flex items-center gap-1.5">
-          <Activity className="w-3.5 h-3.5 text-[#ff4d00]" />
+          <Activity className="w-3.5 h-3.5 text-[var(--accent-orange)]" />
           <span>System Pulse</span>
         </span>
-        <span className="text-[#ff4d00] font-mono text-[10px] font-bold">
-          {isSimulating ? 'LIVE 100ms' : 'PAUSED'}
+        <span
+          className={`font-mono text-[10px] font-bold ${
+            isSimulating ? 'text-[var(--accent-orange)]' : 'text-[var(--subtle-text)]'
+          }`}
+        >
+          {isSimulating ? 'LIVE' : 'PAUSED'}
         </span>
       </div>
 
-      <div className="nothing-card p-4 space-y-3.5 bg-white">
+      <div className="nothing-card p-4 space-y-3.5">
         {/* CPU Load Gauge */}
         <div>
-          <div className="flex justify-between text-xs mb-1 font-mono font-bold">
-            <span className="text-[#111111] flex items-center gap-1.5">
-              <Cpu className="w-4 h-4 text-[#ff4d00]" /> CPU Load
+          <div className="flex justify-between text-xs mb-1.5 font-mono font-bold">
+            <span className="text-[var(--foreground)] flex items-center gap-1.5">
+              <Cpu className="w-3.5 h-3.5 text-[var(--accent-orange)]" /> CPU Load
             </span>
-            <span className="text-[#ff4d00]">{liveCpu}%</span>
+            <span className="text-[var(--accent-orange)]">{liveCpu}%</span>
           </div>
-          <div className="w-full bg-[#f4f4f6] h-3 rounded-full border-2 border-[#111111] overflow-hidden p-0.5">
+          <div className="w-full bg-[var(--surface-subtle)] h-2.5 rounded-full border-2 border-[var(--border-color)] overflow-hidden p-0.5">
             <div
-              className="bg-[#ff4d00] h-full rounded-full transition-all duration-700 ease-out"
+              className="bg-[var(--accent-orange)] h-full rounded-full transition-all duration-700 ease-out"
               style={{ width: `${liveCpu}%` }}
             />
           </div>
@@ -69,31 +72,32 @@ export default function SystemPulse() {
 
         {/* RAM Footprint */}
         <div>
-          <div className="flex justify-between text-xs mb-1 font-mono font-bold">
-            <span className="text-[#111111] flex items-center gap-1.5">
-              <HardDrive className="w-4 h-4 text-[#111111]" /> RAM Footprint
+          <div className="flex justify-between text-xs mb-1.5 font-mono font-bold">
+            <span className="text-[var(--foreground)] flex items-center gap-1.5">
+              <HardDrive className="w-3.5 h-3.5 text-[var(--muted-text)]" /> Memory
             </span>
-            <span className="text-[#111111]">{usedRam} / {totalRam} GB</span>
+            <span className="text-[var(--foreground)]">
+              {usedRam} / {totalRam} GB
+            </span>
           </div>
-          <div className="w-full bg-[#f4f4f6] h-3 rounded-full border-2 border-[#111111] overflow-hidden p-0.5">
+          <div className="w-full bg-[var(--surface-subtle)] h-2.5 rounded-full border-2 border-[var(--border-color)] overflow-hidden p-0.5">
             <div
-              className="bg-[#111111] h-full rounded-full transition-all duration-700 ease-out"
+              className="bg-[var(--foreground)] h-full rounded-full transition-all duration-700 ease-out"
               style={{ width: `${ramPercent}%` }}
             />
           </div>
         </div>
 
-        {/* Throughput Velocity & Security Score */}
-        <div className="pt-2 flex justify-between items-center text-xs border-t-2 border-[#111111] font-mono font-bold">
-          <span className="flex items-center gap-1 text-[#666666]">
-            <Zap className="w-3.5 h-3.5 text-[#ff4d00]" /> Ops Velocity:
+        {/* Throughput Velocity */}
+        <div className="pt-2.5 flex justify-between items-center text-xs border-t-2 border-[var(--border-subtle)] font-mono font-bold">
+          <span className="flex items-center gap-1 text-[var(--subtle-text)]">
+            <Zap className="w-3.5 h-3.5 text-[var(--accent-orange)]" /> Throughput
           </span>
-          <span className="bg-[#ff4d00] text-white px-2 py-0.5 rounded-full text-[10px] tracking-wider">
-            {liveQueue} ops/sec
+          <span className="bg-[var(--accent-orange)] text-white px-2.5 py-0.5 rounded-full text-[10px] tracking-wider">
+            {liveQueue} ops/s
           </span>
         </div>
       </div>
     </div>
   );
 }
-

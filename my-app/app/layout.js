@@ -1,6 +1,5 @@
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { UserProvider } from "../context/UserContext";
 import { ObservatoryProvider } from "../context/ObservatoryContext";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -16,22 +15,37 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: "Observatory // Endpoint Security & Telemetry Twin",
-  description: "Spatial radial telemetry visualizer and real-time process manager inspired by modern observability platforms.",
+  title: "Observatory // System & Application Telemetry",
+  description:
+    "Spatial radial telemetry visualizer and Windows application intelligence workspace.",
 };
+
+const themeInitScript = `
+(function() {
+  try {
+    var saved = window.localStorage.getItem('observatory-theme');
+    var theme = (saved === 'dark' || saved === 'light')
+      ? saved
+      : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.dataset.theme = theme;
+  } catch (e) {}
+})();
+`;
 
 export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#f4f4f6] text-[#111111]">
-        <UserProvider>
-          <ObservatoryProvider>
-            {children}
-          </ObservatoryProvider>
-        </UserProvider>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-[var(--background)] text-[var(--foreground)]">
+        <ObservatoryProvider>
+          {children}
+        </ObservatoryProvider>
       </body>
     </html>
   );

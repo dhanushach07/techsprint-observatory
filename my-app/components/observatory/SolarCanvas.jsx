@@ -8,6 +8,7 @@ export default function SolarCanvas() {
   const {
     apps,
     permissions,
+    visibleLayers,
     selectedNode,
     selectNode,
     viewMode,
@@ -23,7 +24,7 @@ export default function SolarCanvas() {
   const cy = 370;
 
   // Concentric Radii Geometry
-  const r0 = 58; // Core radius
+  const r0 = 58;
 
   const r1Inner = 76;
   const r1Outer = expandedRing === 1 ? 162 : 146;
@@ -34,23 +35,23 @@ export default function SolarCanvas() {
   const r3Inner = r2Outer + 26;
   const r3Outer = expandedRing === 3 ? r3Inner + 96 : r3Inner + 76;
 
-  // Ring 1: System Drive / Program Files
+  // Ring 1 (Layer 2): System Drive / Program Files
   const ring1Raw = useMemo(
     () => [
       {
         id: 'sec-pf-google',
         name: 'C:\\Program Files\\Google',
-        shortName: 'PROG / GOOGLE',
+        shortName: 'GOOGLE CHROME',
         sizeMB: 1240,
         app: apps.find((a) => a.id === 'app-chrome'),
         risk: 'medium',
         tier: 'System Drive / Program Files',
-        desc: 'System-wide Google Chrome browser runtime & rendering engines',
+        desc: 'System-wide Google Chrome browser runtime and rendering engine',
       },
       {
         id: 'sec-pf-teams',
         name: 'C:\\Program Files\\WindowsApps',
-        shortName: 'PROG / MS APPS',
+        shortName: 'WINDOWS APPS',
         sizeMB: 820,
         app: apps.find((a) => a.id === 'app-teams'),
         risk: 'low',
@@ -60,141 +61,138 @@ export default function SolarCanvas() {
       {
         id: 'sec-sys32-pwsh',
         name: 'C:\\Windows\\System32\\WindowsPowerShell',
-        shortName: 'SYS / PWSH DAEMON',
+        shortName: 'PWSH DAEMON',
         sizeMB: 480,
         app: apps.find((a) => a.id === 'app-pwsh'),
         risk: 'high',
         tier: 'System Drive / Program Files',
-        desc: 'Background automated PowerShell daemon triggering external sockets',
+        desc: 'Background PowerShell daemon initiating remote sockets',
       },
       {
         id: 'sec-pf-common',
         name: 'C:\\Program Files\\Common Files',
-        shortName: 'PROG / COMMON',
+        shortName: 'COMMON FILES',
         sizeMB: 360,
         risk: 'low',
         tier: 'System Drive / Program Files',
-        desc: 'Shared runtime dynamic link libraries and font caches',
+        desc: 'Shared runtime dynamic link libraries and system components',
       },
     ],
     [apps]
   );
 
-  // Ring 2: User Space / YouTube & Installed AppData
+  // Ring 2 (Layer 3): User Space / AppData
   const ring2Raw = useMemo(
     () => [
       {
         id: 'sec-usr-youtube',
         name: 'C:\\Users\\User\\AppData\\Local\\YouTube',
-        shortName: 'USER / YOUTUBE',
-        pathTag: '..../youtube',
+        shortName: 'YOUTUBE',
+        pathTag: 'YOUTUBE',
         sizeMB: 640,
         app: apps.find((a) => a.id === 'app-youtube'),
         risk: 'low',
-        tier: 'User Space (..../youtube)',
-        desc: 'Progressive Web App desktop runtime & video streaming client',
-        isHeroApp: true,
+        tier: 'User Space / AppData',
+        desc: 'Progressive Web App desktop runtime and streaming client',
       },
       {
         id: 'sec-usr-vscode',
         name: 'C:\\Users\\User\\AppData\\Programs\\Code',
-        shortName: 'USER / VS CODE',
-        pathTag: '..../vscode',
+        shortName: 'VS CODE',
+        pathTag: 'VS CODE',
         sizeMB: 750,
         app: apps.find((a) => a.id === 'app-vscode'),
         risk: 'low',
-        tier: 'User Space (..../youtube)',
-        desc: 'User-space local code editor workspace & extensions',
+        tier: 'User Space / AppData',
+        desc: 'User-space code editor workspace and language servers',
       },
       {
         id: 'sec-usr-discord',
         name: 'C:\\Users\\User\\AppData\\Local\\Discord',
-        shortName: 'USER / DISCORD',
-        pathTag: '..../discord',
+        shortName: 'DISCORD',
+        pathTag: 'DISCORD',
         sizeMB: 480,
         app: apps.find((a) => a.id === 'app-discord'),
         risk: 'low',
-        tier: 'User Space (..../youtube)',
-        desc: 'Local communication client cache and binary',
+        tier: 'User Space / AppData',
+        desc: 'Voice and messaging desktop client',
       },
       {
         id: 'sec-usr-spotify',
         name: 'C:\\Users\\User\\AppData\\Roaming\\Spotify',
-        shortName: 'USER / SPOTIFY',
-        pathTag: '..../spotify',
+        shortName: 'SPOTIFY',
+        pathTag: 'SPOTIFY',
         sizeMB: 390,
         app: apps.find((a) => a.id === 'app-spotify'),
         risk: 'low',
-        tier: 'User Space (..../youtube)',
-        desc: 'User audio streaming cache & playback profile',
+        tier: 'User Space / AppData',
+        desc: 'Desktop audio streaming client and local track cache',
       },
     ],
     [apps]
   );
 
-  // Ring 3: Outer User Storage & Main Directories
+  // Ring 3 (Layer 4): Outer User Storage & Main Directories
   const ring3Raw = useMemo(
     () => [
       {
         id: 'sec-out-downloads',
-        name: 'C:\\Users\\User\\Apps\\Downloads',
-        shortName: 'USER / DOWNLOADS',
-        pathTag: '...../apps/downloads',
+        name: 'C:\\Users\\User\\Downloads',
+        shortName: 'DOWNLOADS',
+        pathTag: 'DOWNLOADS',
         sizeMB: 980,
         risk: 'high',
-        tier: 'User Storage (...../apps/downloads)',
-        desc: 'Inbound downloads directory, installer payloads & packages',
-        isHeroDirectory: true,
+        tier: 'User Storage / Directories',
+        desc: 'Inbound downloads directory, installers, and packages',
       },
       {
         id: 'sec-out-media',
         name: 'C:\\Users\\User\\Downloads\\Media',
-        shortName: 'USER / MEDIA',
-        pathTag: '...../downloads/media',
+        shortName: 'MEDIA',
+        pathTag: 'MEDIA',
         sizeMB: 640,
         risk: 'low',
-        tier: 'User Storage (...../apps/downloads)',
-        desc: 'Downloaded video streams, offline content & cached feeds',
+        tier: 'User Storage / Directories',
+        desc: 'Saved video streams and media libraries',
       },
       {
         id: 'sec-out-workspace',
         name: 'C:\\Users\\User\\Desktop\\Workspace',
-        shortName: 'USER / DESKTOP',
-        pathTag: '...../desktop/workspace',
+        shortName: 'DESKTOP',
+        pathTag: 'DESKTOP',
         sizeMB: 520,
         risk: 'low',
-        tier: 'User Storage (...../apps/downloads)',
-        desc: 'Active desktop development workspace & project trees',
+        tier: 'User Storage / Directories',
+        desc: 'Active desktop development projects and scripts',
       },
       {
         id: 'sec-out-docs',
-        name: 'C:\\Users\\User\\Documents\\SecurityVault',
-        shortName: 'USER / VAULT',
-        pathTag: '...../documents/vault',
+        name: 'C:\\Users\\User\\Documents',
+        shortName: 'DOCUMENTS',
+        pathTag: 'DOCUMENTS',
         sizeMB: 410,
         perm: permissions?.find((p) => p.id === 'perm-filesystem'),
         risk: 'medium',
-        tier: 'User Storage (...../apps/downloads)',
-        desc: 'Encrypted telemetry vault & user credential store',
+        tier: 'User Storage / Directories',
+        desc: 'Personal documents and monitored user folders',
       },
       {
         id: 'sec-out-temp',
         name: 'C:\\Users\\User\\AppData\\Local\\Temp',
-        shortName: 'USER / TEMP',
-        pathTag: '...../local/temp',
+        shortName: 'TEMP',
+        pathTag: 'LOCAL TEMP',
         sizeMB: 350,
         risk: 'low',
-        tier: 'User Storage (...../apps/downloads)',
-        desc: 'Transient scratch files and extraction workspaces',
+        tier: 'User Storage / Directories',
+        desc: 'Transient scratch files and extraction directories',
       },
     ],
     [permissions]
   );
 
-  // Calculate Proportional Angles (sizeMB weighting)
-  const computeProportionalSectors = (items, innerRadius, outerRadius, ringLevel) => {
+  const computeProportionalSectors = (items, innerRadius, outerRadius, ringLevel, layerId) => {
     const totalSize = items.reduce((acc, item) => acc + item.sizeMB, 0);
-    let currentAngle = -Math.PI / 2; // 12 o'clock start
+    let currentAngle = -Math.PI / 2;
 
     return items.map((item) => {
       const angleFraction = (item.sizeMB / totalSize) * 2 * Math.PI;
@@ -210,6 +208,7 @@ export default function SolarCanvas() {
       return {
         ...item,
         ring: ringLevel,
+        layerId,
         innerRadius,
         outerRadius,
         startAngle,
@@ -221,15 +220,15 @@ export default function SolarCanvas() {
   };
 
   const ring1Sectors = useMemo(
-    () => computeProportionalSectors(ring1Raw, r1Inner, r1Outer, 1),
+    () => computeProportionalSectors(ring1Raw, r1Inner, r1Outer, 1, 2),
     [ring1Raw, r1Inner, r1Outer]
   );
   const ring2Sectors = useMemo(
-    () => computeProportionalSectors(ring2Raw, r2Inner, r2Outer, 2),
+    () => computeProportionalSectors(ring2Raw, r2Inner, r2Outer, 2, 3),
     [ring2Raw, r2Inner, r2Outer]
   );
   const ring3Sectors = useMemo(
-    () => computeProportionalSectors(ring3Raw, r3Inner, r3Outer, 3),
+    () => computeProportionalSectors(ring3Raw, r3Inner, r3Outer, 3, 4),
     [ring3Raw, r3Inner, r3Outer]
   );
 
@@ -268,11 +267,11 @@ export default function SolarCanvas() {
     setIsCoreGlowing(nextGlowing);
     selectNode({
       id: 'sec-core-root',
-      name: 'Windows Kernel & Root (C:\\Windows)',
-      description: 'Core Windows executive binaries, kernel system drivers & telemetry daemons.',
+      name: 'Windows Core (C:\\Windows)',
+      description: 'Core Windows executive binaries, system drivers, and background services.',
       layer: 1,
       nodeType: 'core',
-      status: nextGlowing ? 'TELEMETRY ACTIVE' : 'DORMANT / SECURE',
+      status: nextGlowing ? 'ACTIVE' : 'MONITORED',
       riskLevel: 'low',
       path: 'C:\\Windows\\System32',
       sizeMB: 24800,
@@ -283,46 +282,47 @@ export default function SolarCanvas() {
   };
 
   const activeFocus = hoveredItem || selectedNode;
+  const showCoreLayer = visibleLayers.includes(1);
 
   return (
-    <div className="w-full h-full relative bg-white flex items-center justify-center overflow-hidden select-none">
-      {/* Background Millimeter Precision Dot Grid */}
-      <div className="absolute inset-0 dot-grid opacity-60 pointer-events-none" />
+    <div className="w-full h-full relative bg-[var(--canvas-bg)] flex items-center justify-center overflow-hidden select-none">
+      {/* Background Precision Dot Grid */}
+      <div className="absolute inset-0 dot-grid opacity-70 pointer-events-none" />
 
-      {/* Top Telemetry Header & View Switcher */}
-      <div className="absolute top-4 left-4 right-4 flex justify-between items-center z-20 pointer-events-none">
+      {/* Top Topology Header & View Switcher */}
+      <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 flex flex-wrap justify-between items-center gap-2 z-20 pointer-events-none">
         <div className="flex items-center gap-2 pointer-events-auto">
-          <span className="font-mono text-[10px] font-black bg-[#111111] text-white px-2 py-0.5 rounded shadow-[1px_1px_0px_#111111] tracking-wider">
-            FIG 01.3
+          <span className="font-mono text-[10px] font-black bg-[#111822] text-white border border-[var(--border-color)] px-2.5 py-1 rounded-md shadow-[2px_2px_0px_var(--shadow-color)] tracking-wider">
+            DIRECTORY TOPOLOGY
           </span>
-          <span className="font-mono text-[11px] font-bold text-[#111111] tracking-wide">
-            RADIAL TELEMETRY DISK · RING DIRECTORY HIERARCHY
+          <span className="hidden sm:inline font-mono text-[11px] font-bold text-[var(--muted-text)] tracking-wide">
+            {visibleLayers.length}/4 RINGS ACTIVE
           </span>
         </div>
 
         {/* View Switcher Pills */}
-        <div className="flex items-center gap-1.5 bg-white p-1 border-2 border-[#111111] rounded-full shadow-[2px_2px_0px_#111111] pointer-events-auto">
+        <div className="flex items-center gap-1 bg-[var(--card-bg)] p-1 border-2 border-[var(--border-color)] rounded-full shadow-[2px_2px_0px_var(--shadow-color)] pointer-events-auto">
           <button
             type="button"
             onClick={() => setViewMode('focused')}
             className={`font-mono text-[10px] font-bold px-3 py-1 rounded-full transition-all cursor-pointer ${
               viewMode === 'focused'
-                ? 'bg-[#ff4d00] text-white'
-                : 'text-[#525866] hover:text-[#111111]'
+                ? 'bg-[var(--accent-orange)] text-white'
+                : 'text-[var(--muted-text)] hover:text-[var(--foreground)]'
             }`}
           >
-            INITIAL FOCUS (..../youtube)
+            FOCUSED
           </button>
           <button
             type="button"
             onClick={() => setViewMode('expanded')}
             className={`font-mono text-[10px] font-bold px-3 py-1 rounded-full transition-all cursor-pointer ${
               viewMode === 'expanded'
-                ? 'bg-[#111111] text-white'
-                : 'text-[#525866] hover:text-[#111111]'
+                ? 'bg-[#111822] text-white'
+                : 'text-[var(--muted-text)] hover:text-[var(--foreground)]'
             }`}
           >
-            EXPANDED DISK
+            FULL DISK
           </button>
         </div>
       </div>
@@ -330,7 +330,8 @@ export default function SolarCanvas() {
       {/* Main SVG Sunburst Canvas */}
       <svg
         viewBox="0 0 820 760"
-        className="w-full h-full max-w-[860px] max-h-[760px] relative z-10"
+        className="w-full h-full max-w-[820px] max-h-[720px] px-2 pt-10 pb-14 relative z-10"
+        aria-label="Concentric Directory Telemetry Sunburst"
       >
         <defs>
           <filter id="kernel-glow" x="-50%" y="-50%" width="200%" height="200%">
@@ -340,116 +341,150 @@ export default function SolarCanvas() {
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
-
-          <radialGradient id="core-glow-active" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#fff7ed" />
-            <stop offset="60%" stopColor="#fed7aa" />
-            <stop offset="100%" stopColor="#fdba74" />
-          </radialGradient>
         </defs>
 
-        {/* Hairline Axis Crosshairs */}
-        <line x1={cx} y1={25} x2={cx} y2={725} stroke="#e5e7eb" strokeWidth="0.8" strokeDasharray="3 4" />
-        <line x1={55} y1={cy} x2={765} y2={cy} stroke="#e5e7eb" strokeWidth="0.8" strokeDasharray="3 4" />
+        {/* Axis Crosshairs */}
+        <line
+          x1={cx}
+          y1={25}
+          x2={cx}
+          y2={725}
+          stroke="var(--canvas-grid)"
+          strokeWidth="0.9"
+          strokeDasharray="3 4"
+        />
+        <line
+          x1={55}
+          y1={cy}
+          x2={765}
+          y2={cy}
+          stroke="var(--canvas-grid)"
+          strokeWidth="0.9"
+          strokeDasharray="3 4"
+        />
 
         {/* Concentric Guide Tracks */}
-        <circle cx={cx} cy={cy} r={r0 + 6} fill="none" stroke="#e5e7eb" strokeWidth="0.7" strokeDasharray="2 3" />
-        <circle cx={cx} cy={cy} r={r1Outer} fill="none" stroke="#cbd5e1" strokeWidth="0.8" />
-        <circle cx={cx} cy={cy} r={r2Inner} fill="none" stroke="#cbd5e1" strokeWidth="0.8" />
-        <circle cx={cx} cy={cy} r={r2Outer} fill="none" stroke="#cbd5e1" strokeWidth="0.8" />
-        <circle cx={cx} cy={cy} r={r3Inner} fill="none" stroke="#cbd5e1" strokeWidth="0.8" />
-        <circle cx={cx} cy={cy} r={r3Outer} fill="none" stroke="#cbd5e1" strokeWidth="0.8" />
+        <circle
+          cx={cx}
+          cy={cy}
+          r={r0 + 6}
+          fill="none"
+          stroke="var(--canvas-grid)"
+          strokeWidth="0.8"
+          strokeDasharray="2 3"
+        />
+        <circle cx={cx} cy={cy} r={r1Outer} fill="none" stroke="var(--canvas-ring-stroke)" strokeWidth="0.8" />
+        <circle cx={cx} cy={cy} r={r2Inner} fill="none" stroke="var(--canvas-ring-stroke)" strokeWidth="0.8" />
+        <circle cx={cx} cy={cy} r={r2Outer} fill="none" stroke="var(--canvas-ring-stroke)" strokeWidth="0.8" />
+        <circle cx={cx} cy={cy} r={r3Inner} fill="none" stroke="var(--canvas-ring-stroke)" strokeWidth="0.8" />
+        <circle cx={cx} cy={cy} r={r3Outer} fill="none" stroke="var(--canvas-ring-stroke)" strokeWidth="0.8" />
 
-        {/* Gap 1-2 Monospace Label: User Applications (..../youtube) */}
-        <g transform={`translate(${cx}, ${cy - (r1Outer + r2Inner) / 2})`}>
-          <rect
-            x="-140"
-            y="-8"
-            width="280"
-            height="16"
-            fill="#ffffff"
-            stroke="#cbd5e1"
-            strokeWidth="0.8"
-            rx="2"
-          />
-          <text
-            x="0"
-            y="3.5"
-            textAnchor="middle"
-            fill="#111111"
-            fontSize="7.5"
-            fontFamily="var(--font-mono)"
-            fontWeight="800"
-            letterSpacing="0.08em"
-          >
-            RING 02 · USER APPLICATIONS · [ ..../YOUTUBE ]
-          </text>
-        </g>
+        {/* Gap 1-2 Label */}
+        {visibleLayers.includes(3) && (
+          <g transform={`translate(${cx}, ${cy - (r1Outer + r2Inner) / 2})`}>
+            <rect
+              x="-105"
+              y="-8"
+              width="210"
+              height="16"
+              fill="var(--card-bg)"
+              stroke="var(--canvas-ring-stroke)"
+              strokeWidth="0.9"
+              rx="3"
+            />
+            <text
+              x="0"
+              y="3.5"
+              textAnchor="middle"
+              fill="var(--foreground)"
+              fontSize="7.5"
+              fontFamily="var(--font-mono)"
+              fontWeight="800"
+              letterSpacing="0.08em"
+            >
+              RING 02 · USER APPLICATIONS
+            </text>
+          </g>
+        )}
 
-        {/* Gap 2-3 Monospace Label: User Directories (...../apps/downloads) */}
-        <g transform={`translate(${cx}, ${cy - (r2Outer + r3Inner) / 2})`}>
-          <rect
-            x="-155"
-            y="-8"
-            width="310"
-            height="16"
-            fill="#ffffff"
-            stroke="#cbd5e1"
-            strokeWidth="0.8"
-            rx="2"
-          />
-          <text
-            x="0"
-            y="3.5"
-            textAnchor="middle"
-            fill="#ff4d00"
-            fontSize="7.5"
-            fontFamily="var(--font-mono)"
-            fontWeight="800"
-            letterSpacing="0.08em"
-          >
-            RING 03 · USER DIRECTORIES · [ ...../APPS/DOWNLOADS ]
-          </text>
-        </g>
+        {/* Gap 2-3 Label */}
+        {visibleLayers.includes(4) && (
+          <g transform={`translate(${cx}, ${cy - (r2Outer + r3Inner) / 2})`}>
+            <rect
+              x="-105"
+              y="-8"
+              width="210"
+              height="16"
+              fill="var(--card-bg)"
+              stroke="var(--canvas-ring-stroke)"
+              strokeWidth="0.9"
+              rx="3"
+            />
+            <text
+              x="0"
+              y="3.5"
+              textAnchor="middle"
+              fill="var(--accent-orange)"
+              fontSize="7.5"
+              fontFamily="var(--font-mono)"
+              fontWeight="800"
+              letterSpacing="0.08em"
+            >
+              RING 03 · USER STORAGE
+            </text>
+          </g>
+        )}
 
         {/* Sunburst Sectors */}
         {allSectors.map((sec) => {
+          const isLayerVisible = visibleLayers.includes(sec.layerId);
+          if (!isLayerVisible) return null;
+
           const isSelected =
             (selectedNode && sec.app && selectedNode.id === sec.app.id) ||
             (selectedNode && selectedNode.id === sec.id);
 
           const isHovered = hoveredItem && hoveredItem.id === sec.id;
-          const isYouTubeHero = sec.id === 'sec-usr-youtube';
-          const isDownloadsHero = sec.id === 'sec-out-downloads';
-          const isFocusedHero = (isYouTubeHero || isDownloadsHero) && viewMode === 'focused';
+          const isFocusHighlight =
+            (sec.id === 'sec-usr-youtube' || sec.id === 'sec-out-downloads') &&
+            viewMode === 'focused';
 
           const effectiveOuter = isHovered ? sec.outerRadius + 10 : sec.outerRadius;
-          const effectiveInner = isHovered ? Math.max(10, sec.innerRadius - 2) : sec.innerRadius;
+          const effectiveInner = isHovered
+            ? Math.max(10, sec.innerRadius - 2)
+            : sec.innerRadius;
 
-          const sectorPath = describeArcSector(cx, cy, effectiveInner, effectiveOuter, sec.startAngle, sec.endAngle);
+          const sectorPath = describeArcSector(
+            cx,
+            cy,
+            effectiveInner,
+            effectiveOuter,
+            sec.startAngle,
+            sec.endAngle
+          );
 
-          let fillColor = '#ffffff';
-          let strokeColor = '#cbd5e1';
-          let strokeWidth = '1';
+          let fillColor = 'var(--canvas-sector-bg)';
+          let strokeColor = 'var(--canvas-ring-stroke)';
+          let strokeWidth = '1.1';
 
           if (isSelected) {
-            fillColor = 'rgba(255, 77, 0, 0.22)';
-            strokeColor = '#ff4d00';
-            strokeWidth = '2';
+            fillColor = 'var(--surface-tinted)';
+            strokeColor = 'var(--accent-orange)';
+            strokeWidth = '2.2';
           } else if (isHovered) {
-            fillColor = '#f8fafc';
-            strokeColor = '#111111';
+            fillColor = 'var(--canvas-sector-hover)';
+            strokeColor = 'var(--foreground)';
             strokeWidth = '1.8';
-          } else if (isFocusedHero) {
-            fillColor = 'rgba(255, 77, 0, 0.10)';
-            strokeColor = '#ff4d00';
+          } else if (isFocusHighlight) {
+            fillColor = 'var(--surface-tinted)';
+            strokeColor = 'var(--accent-orange)';
             strokeWidth = '1.4';
-          } else if (viewMode === 'focused' && !isFocusedHero) {
-            fillColor = '#fafafa';
-            strokeColor = '#e5e7eb';
+          } else if (viewMode === 'focused') {
+            fillColor = 'var(--canvas-sector-dim)';
+            strokeColor = 'var(--canvas-grid)';
           } else if (sec.risk === 'high') {
-            fillColor = 'rgba(239, 68, 68, 0.08)';
-            strokeColor = '#fca5a5';
+            fillColor = 'rgba(239, 68, 68, 0.14)';
+            strokeColor = '#ef4444';
           }
 
           const arcDegrees = ((sec.endAngle - sec.startAngle) * 180) / Math.PI;
@@ -476,10 +511,14 @@ export default function SolarCanvas() {
                     x={sec.labelPos.x}
                     y={sec.labelPos.y - 3}
                     textAnchor="middle"
-                    fill={isSelected || isFocusedHero ? '#ff4d00' : '#111111'}
+                    fill={
+                      isSelected || isFocusHighlight
+                        ? 'var(--accent-orange)'
+                        : 'var(--foreground)'
+                    }
                     fontSize={sec.ring === 3 ? '7.5' : '8'}
                     fontFamily="var(--font-mono)"
-                    fontWeight={isSelected || isFocusedHero ? '800' : '700'}
+                    fontWeight={isSelected || isFocusHighlight ? '800' : '700'}
                     letterSpacing="0.04em"
                     pointerEvents="none"
                   >
@@ -489,7 +528,11 @@ export default function SolarCanvas() {
                     x={sec.labelPos.x}
                     y={sec.labelPos.y + 9}
                     textAnchor="middle"
-                    fill={isSelected || isFocusedHero ? '#c2410c' : '#64748b'}
+                    fill={
+                      isSelected || isFocusHighlight
+                        ? 'var(--accent-orange)'
+                        : 'var(--muted-text)'
+                    }
                     fontSize="7"
                     fontFamily="var(--font-mono)"
                     fontWeight="600"
@@ -503,17 +546,21 @@ export default function SolarCanvas() {
           );
         })}
 
-        {/* Center Kernel Core (Greyed out, glows on tap) */}
-        <g onClick={handleCoreClick} className="cursor-pointer">
+        {/* Center System Core */}
+        <g
+          onClick={handleCoreClick}
+          className="cursor-pointer"
+          style={{ opacity: showCoreLayer ? 1 : 0.25 }}
+        >
           {isCoreGlowing && (
             <circle
               cx={cx}
               cy={cy}
               r={r0 + 7}
               fill="none"
-              stroke="#ff4d00"
+              stroke="var(--accent-orange)"
               strokeWidth="2.5"
-              opacity="0.8"
+              opacity="0.85"
               filter="url(#kernel-glow)"
               className="transition-all"
             />
@@ -523,26 +570,26 @@ export default function SolarCanvas() {
             cx={cx}
             cy={cy}
             r={r0}
-            fill={isCoreGlowing ? 'url(#core-glow-active)' : '#f1f5f9'}
-            stroke={isCoreGlowing ? '#ff4d00' : '#94a3b8'}
-            strokeWidth={isCoreGlowing ? '2' : '1.2'}
+            fill={isCoreGlowing ? 'var(--surface-tinted)' : 'var(--canvas-core-bg)'}
+            stroke={isCoreGlowing ? 'var(--accent-orange)' : 'var(--canvas-core-stroke)'}
+            strokeWidth={isCoreGlowing ? '2' : '1.4'}
             className="transition-all"
           />
 
           <circle
             cx={cx}
             cy={cy}
-            r={r0 - 4}
-            fill={isCoreGlowing ? 'rgba(255, 255, 255, 0.95)' : '#e2e8f0'}
-            stroke={isCoreGlowing ? '#ff4d00' : '#cbd5e1'}
-            strokeWidth="0.8"
+            r={r0 - 5}
+            fill={isCoreGlowing ? 'var(--card-bg)' : 'var(--canvas-core-inner)'}
+            stroke={isCoreGlowing ? 'var(--accent-orange)' : 'var(--canvas-ring-stroke)'}
+            strokeWidth="0.9"
           />
 
           <text
             x={cx}
             y={cy - 10}
             textAnchor="middle"
-            fill={isCoreGlowing ? '#111111' : '#64748b'}
+            fill="var(--foreground)"
             fontSize="9"
             fontFamily="var(--font-mono)"
             fontWeight="800"
@@ -554,54 +601,54 @@ export default function SolarCanvas() {
             x={cx}
             y={cy + 3}
             textAnchor="middle"
-            fill={isCoreGlowing ? '#ff4d00' : '#94a3b8'}
+            fill={isCoreGlowing ? 'var(--accent-orange)' : 'var(--muted-text)'}
             fontSize="7"
             fontFamily="var(--font-mono)"
             fontWeight="700"
           >
-            KERNEL LEVEL 0
+            SYSTEM CORE
           </text>
           <text
             x={cx}
             y={cy + 15}
             textAnchor="middle"
-            fill={isCoreGlowing ? '#c2410c' : '#64748b'}
+            fill={isCoreGlowing ? 'var(--accent-orange)' : 'var(--subtle-text)'}
             fontSize="7"
             fontFamily="var(--font-mono)"
             fontWeight="800"
           >
-            {isCoreGlowing ? '● KERNEL ACTIVE' : '● TAP TO GLOW'}
+            {isCoreGlowing ? '● ACTIVE' : '● INSPECT'}
           </text>
         </g>
       </svg>
 
-      {/* Floating Bottom Telemetry Spec Strip */}
-      <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between px-4 py-2 bg-white border-2 border-[#111111] rounded-xl shadow-[3px_3px_0px_#111111] text-[10px] font-mono z-20">
-        <div className="flex items-center gap-3 truncate">
-          <span className="font-extrabold text-[#111111]">INSPECTED NODE:</span>
-          <span className="text-[#525866] truncate">
+      {/* Bottom Spec Strip */}
+      <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 flex items-center justify-between gap-3 px-3.5 py-2 bg-[var(--card-bg)] border-2 border-[var(--border-color)] rounded-xl shadow-[3px_3px_0px_var(--shadow-color)] text-[11px] font-mono z-20">
+        <div className="flex items-center gap-2 truncate min-w-0">
+          <span className="font-extrabold text-[var(--accent-orange)] shrink-0">FOCUS:</span>
+          <span className="text-[var(--muted-text)] truncate">
             {activeFocus?.name ? `${activeFocus.name} — ` : ''}
-            <strong className="text-[#111111]">
-              {activeFocus?.path || (isCoreGlowing ? 'C:\\Windows\\System32 (Kernel Active)' : 'Hover sector to swell | Tap core to glow')}
+            <strong className="text-[var(--foreground)]">
+              {activeFocus?.path ||
+                (isCoreGlowing
+                  ? 'C:\\Windows\\System32'
+                  : 'Hover sector or click to inspect')}
             </strong>
           </span>
           {activeFocus?.sizeMB && (
-            <span className="text-[#ff4d00] font-bold">
+            <span className="text-[var(--accent-orange)] font-bold shrink-0">
               [{formatBytes(activeFocus.sizeMB)}]
             </span>
           )}
         </div>
 
-        <div className="hidden sm:flex items-center gap-3 text-[#525866] shrink-0 font-bold">
-          <span className={isCoreGlowing ? 'text-[#ff4d00]' : 'text-[#94a3b8]'}>
-            {isCoreGlowing ? '● CORE GLOWING' : '○ CORE DORMANT'}
-          </span>
-          <span>RING 1: ProgFiles</span>
-          <span>RING 2: AppData</span>
-          <span className="text-[#ff4d00]">RING 3: Downloads</span>
+        <div className="hidden lg:flex items-center gap-3 text-[var(--subtle-text)] shrink-0 font-bold text-[10px]">
+          <span>R1 Core</span>
+          <span>R2 ProgFiles</span>
+          <span>R3 AppData</span>
+          <span className="text-[var(--accent-orange)]">R4 Storage</span>
         </div>
       </div>
     </div>
   );
 }
-
