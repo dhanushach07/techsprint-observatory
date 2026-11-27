@@ -32,4 +32,11 @@
 - **Dashboard & Charts (`SolarCanvas.jsx`, `SystemPulse.jsx`, `ProcessList.jsx`, `InspectorPanel.jsx`, `TelemetryChart.jsx`, `LogStream.jsx`, `details/[id]/page.js`)**:
   - Wired `visibleLayers` filtering into both `SolarCanvas.jsx` and `ProcessList.jsx`.
   - Updated SVG sunburst (`SolarCanvas.jsx`) and sparkline (`TelemetryChart.jsx`) to render cleanly using theme tokens in both light and dark modes.
-  - Retained all existing data connections and process controls without introducing dummy backend replacements.
+## 4. OS Core Hierarchical Radial Chart & Telemetry Bridge
+- **Telemetry API Bridge ([`my-app/app/api/telemetry/route.js`](file:///c:/Users/dhanu/OneDrive/Desktop/skill-lab-observatory/my-app/app/api/telemetry/route.js))**: Reads `collector.json` from `OBSERVATORY_COLLECTOR_PATH`, `observatory-backend/collector.json`, or `observatory-backend-backup/collector.json`, returning real host data (`meta`, `skeleton`, `file_summary`, `apps`) and freshness status without fabricated values.
+- **Hierarchical Radial Visualization ([`my-app/components/observatory/SolarCanvas.jsx`](file:///c:/Users/dhanu/OneDrive/Desktop/skill-lab-observatory/my-app/components/observatory/SolarCanvas.jsx))**:
+  - Strictly monochromatic grey palette across both light and dark modes with neutral white/grey soft glow highlights.
+  - Builds a multi-level parent-child tree directly from real `collector.json` data (`OS Core`, `Drive Space`, `User Space` → directories/vendors → individual applications).
+  - Upright curved `<textPath>` arc labels + radial spoke labels in dense single-level expansions + curved inter-ring gap labels.
+  - Smooth 60fps outward hover expansion (`requestAnimationFrame`), hierarchical drill-down with parent-level center core & breadcrumb back navigation, live partial-match search that auto-expands parent layers and highlights the match, compact hover tooltips, and detailed dismissible click popups showing real PID, path, microphone, webcam, and folder-reach telemetry.
+

@@ -40,6 +40,8 @@ function subscribeTheme(callback) {
 
 export function ObservatoryProvider({ children }) {
   const [data, setData] = useState(initialSystemData);
+  const [telemetry, setTelemetry] = useState(null);
+  const [telemetryStatus, setTelemetryStatus] = useState('loading'); // 'loading' | 'live' | 'stale' | 'snapshot' | 'offline'
   const [selectedNode, setSelectedNode] = useState(null);
   const [visibleLayers, setVisibleLayers] = useState([1, 2, 3, 4]);
   const [isSimulating, setIsSimulating] = useState(true);
@@ -59,6 +61,42 @@ export function ObservatoryProvider({ children }) {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadTelemetry = async () => {
+      try {
+        const res = await fetch('/api/telemetry', { cache: 'no-store' });
+        const payload = await res.json();
+        if (!active) return;
+        if (res.ok && payload && Array.isArray(payload.apps)) {
+          setTelemetry(payload);
+          setTelemetryStatus(payload.freshness || 'live');
+        } else {
+          setTelemetryStatus('offline');
+        }
+      } catch {
+        if (active) {
+          setTelemetryStatus('offline');
+        }
+      }
+    };
+
+    loadTelemetry();
+
+    if (!isSimulating) {
+      return () => {
+        active = false;
+      };
+    }
+
+    const timer = window.setInterval(loadTelemetry, 1500);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [isSimulating]);
 
   const setTheme = useCallback((nextTheme) => {
     if (nextTheme !== 'light' && nextTheme !== 'dark') return;
@@ -202,6 +240,8 @@ export function ObservatoryProvider({ children }) {
     system: data.system,
     apps: data.apps,
     filteredApps,
+    telemetry,
+    telemetryStatus,
     permissions: data.permissions,
     connections: data.connections,
     protection: data.protection,
